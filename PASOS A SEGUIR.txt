@@ -1,0 +1,4 @@
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt //YA NO SI YA INSTALASTE
+streamlit run app/main.py

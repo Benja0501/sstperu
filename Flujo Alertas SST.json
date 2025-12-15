@@ -1,0 +1,580 @@
+{
+  "name": "Flujo Alertas SST",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        32
+      ],
+      "id": "86b6374b-6eef-42f6-b937-8055dd86a27e",
+      "name": "Trigger Cada 6 Horas"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "pacientes"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        272,
+        32
+      ],
+      "id": "f411c5bb-81c7-4c69-b31c-d30b862b1acc",
+      "name": "Capacitaciones Próximas",
+      "credentials": {
+        "supabaseApi": {
+          "id": "DiAoIcKCYOrjHoYW",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "=capacitaciones-sst"
+        },
+        "text": "={{  `📚 *Recordatorio de Capacitación*  *Tema:* ${$json[\"tema\"]} *Fecha:* ${$json[\"fecha_programada\"]} *Asistente:* ${$json[\"nombre_completo\"]}  Total por confirmar: ${$runIndex + 1}` }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        48
+      ],
+      "id": "4c8d4848-0835-43e6-999a-7e487f9a1412",
+      "name": "Slack Log Capacitación",
+      "webhookId": "ff67130e-4286-4509-9add-5c84dd56bc33",
+      "credentials": {
+        "slackApi": {
+          "id": "IOVfmSFbVNfscHyw",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "correo@gmail.com",
+        "subject": "={{ `📅 Recordatorio: Capacitación SST - ${$json[\"tema\"]}` }}",
+        "message": "={{ `Hola ${$json[\"nombre_completo\"]},Te recordamos que tienes una capacitación programada:Tema: ${$json[\"tema\"]}Fecha y Hora: ${$json[\"fecha_programada\"]}Área: ${$json[\"area_destino\"]}Por favor, confirma tu asistencia.Saludos,Equipo de Seguridad y Salud` }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1104,
+        48
+      ],
+      "id": "61c6458a-5e49-48d3-a142-5d4f73624dc8",
+      "name": "Email Recordatorio",
+      "webhookId": "1c315c08-4750-4845-aa47-e70eaab4c3d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0BEVNQAy6Z4BFMoK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        -256
+      ],
+      "id": "e2f1687d-d345-41fd-92db-e28bdb4b808b",
+      "name": "Trigger Diario 7 AM"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "pacientes"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        272,
+        -256
+      ],
+      "id": "2073bf95-dc92-4585-bfe2-434f642cacb6",
+      "name": "Consultar EPP por Vencer",
+      "credentials": {
+        "supabaseApi": {
+          "id": "DiAoIcKCYOrjHoYW",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        528,
+        32
+      ],
+      "id": "28fe899f-962a-4b0f-a2fb-d1ca26d0a373",
+      "name": "Recorrer c."
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        528,
+        -256
+      ],
+      "id": "cdb98700-c65a-49b2-88d8-0aa5be942a90",
+      "name": "Recorrer e."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1480b03-f86e-4cc8-a009-84e25bd622a1",
+              "leftValue": "={{ $json[\"dias_restantes\"] }}",
+              "rightValue": "=0",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        -256
+      ],
+      "id": "23beb0b7-50fb-4926-b05a-91868dcedb33",
+      "name": "If - Ya vencido?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"trabajador_email\"] }}",
+        "subject": "=⚠️ URGENTE: EPP VENCIDO - {{ $json[\"epp_nombre\"] }}",
+        "message": "=Hola {{ $json[\"nombre_completo\"] }},\n\nTu equipo de protección personal **{{ $json[\"epp_nombre\"] }}** ha vencido hace {{ $json[\"dias_restantes\"] * -1 }} días.\n\n**Fecha de vencimiento:** {{ $json[\"fecha_vencimiento\"] }}\n\nPor favor, acércate al área de SST para su renovación inmediata.\n\nSaludos,\nEquipo de Seguridad y Salud",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1104,
+        -448
+      ],
+      "id": "05a791df-4c0a-45bf-bbcb-231100269843",
+      "name": "Email EPP Vencido",
+      "webhookId": "39005e93-d3e9-4cbf-a8f3-1cef6213ec62",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0BEVNQAy6Z4BFMoK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"trabajador_email\"] }}",
+        "subject": "=⏰ Recordatorio: EPP por Vencer - {{ $json[\"epp_nombre\"] }}",
+        "message": "=Hola {{ $json[\"nombre_completo\"] }},  Tu equipo de protección personal **{{ $json[\"epp_nombre\"] }}** vence en {{ $json[\"dias_restantes\"] }} días.  **Fecha de vencimiento:** {{ $json[\"fecha_vencimiento\"] }}  Por favor, programe su renovación con anticipación.  Saludos, Equipo de Seguridad y Salud",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1104,
+        -256
+      ],
+      "id": "bdc6ae6c-7637-4a30-b67b-3f5c95162066",
+      "name": "Email Recordatorio EPP",
+      "webhookId": "83e25e6a-3594-48c5-b7df-095f8458644d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0BEVNQAy6Z4BFMoK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "=logistica-sst",
+          "mode": "id"
+        },
+        "text": "=📋 *Resumen EPP Vencidos/Por Vencer*  *Trabajador:* {{ $json[\"nombre_completo\"] }} *EPP:* {{ $json[\"epp_nombre\"] }} *Días restantes:* {{ $json[\"dias_restantes\"] }}  Ver detalle en dashboard SST.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1360,
+        -256
+      ],
+      "id": "357be5e8-c5ff-409a-aae7-9749a632cd84",
+      "name": "Slack Log EPP",
+      "webhookId": "78df2aff-6292-41b8-9f1a-51023d524f02",
+      "credentials": {
+        "slackApi": {
+          "id": "IOVfmSFbVNfscHyw",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incidente-nuevo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        464
+      ],
+      "id": "a54e7c5e-93b8-4558-925d-8182091f8a19",
+      "name": "Webhook - Incidente Nuevo",
+      "webhookId": "994434dd-c99b-499c-9fd8-842be259c8e0"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"supervisor_email\"] }}",
+        "subject": "=🚨 Incidente Reportado - Código: {{ $json[\"codigo\"] }}",
+        "message": "=Detalles del Incidente:  Área: {{ $json[\"area\"] }} Puesto: {{ $json[\"puesto_trabajo\"] }} Trabajador: {{ $json[\"trabajador_nombre\"] }} Descripción: {{ $json[\"descripcion\"] }} Nivel de Riesgo: {{ $json[\"nivel_riesgo\"] }}  Fecha: {{ $json[\"fecha_hora\"] }} Reportado por: {{ $json[\"reportado_por\"] }}  Por favor, inicie la investigación en el sistema SST.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        464
+      ],
+      "id": "213e0034-d7db-40b6-8ac9-f2f0d11478c2",
+      "name": "Email a Supervisor",
+      "webhookId": "c8052724-323f-4e3a-9a73-8edac4a903f0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0BEVNQAy6Z4BFMoK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9c9d4b78-d5f8-472d-88de-24f9ed2ba42a",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        464
+      ],
+      "id": "d866c704-dc0e-47d3-ba8f-4e4b895fa0d8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "name": "=Investigar incidente {{ $json[\"codigo\"] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        688,
+        560
+      ],
+      "id": "375ce7c7-1eae-4109-94ba-dcd5ced35cde",
+      "name": "Crear Tarea ClickUp"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "=seguridad",
+          "mode": "id"
+        },
+        "text": "=🚨 *ALERTA DE INCIDENTE DE ALTO RIESGO*  *Código:* {{ $json[\"codigo\"] }} *Área:* {{ $json[\"area\"] }} *Trabajador:* {{ $json[\"trabajador_nombre\"] }} *Descripción:* {{ $json[\"descripcion\"] }} *Riesgo:* {{ $json[\"nivel_riesgo\"] }} (ALTO)  cc: <@supervisor> <@gerente-sst>",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        688,
+        352
+      ],
+      "id": "8d587093-bc0f-4e7d-b1ae-82fccfc12d6e",
+      "name": "Slack Alerta Riesgo Alto",
+      "webhookId": "e1242da7-c76c-4de5-afc6-f50236bdf080",
+      "credentials": {
+        "slackApi": {
+          "id": "IOVfmSFbVNfscHyw",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger Cada 6 Horas": {
+      "main": [
+        [
+          {
+            "node": "Capacitaciones Próximas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capacitaciones Próximas": {
+      "main": [
+        [
+          {
+            "node": "Recorrer c.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Log Capacitación": {
+      "main": [
+        [
+          {
+            "node": "Email Recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Recorrer c.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Diario 7 AM": {
+      "main": [
+        [
+          {
+            "node": "Consultar EPP por Vencer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar EPP por Vencer": {
+      "main": [
+        [
+          {
+            "node": "Recorrer e.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recorrer c.": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Slack Log Capacitación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recorrer e.": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If - Ya vencido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - Ya vencido?": {
+      "main": [
+        [
+          {
+            "node": "Email EPP Vencido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Recordatorio EPP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email EPP Vencido": {
+      "main": [
+        [
+          {
+            "node": "Slack Log EPP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Recordatorio EPP": {
+      "main": [
+        [
+          {
+            "node": "Slack Log EPP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Log EPP": {
+      "main": [
+        [
+          {
+            "node": "Recorrer e.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Incidente Nuevo": {
+      "main": [
+        [
+          {
+            "node": "Email a Supervisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email a Supervisor": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Slack Alerta Riesgo Alto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear Tarea ClickUp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9fc4d5bd-7178-4321-b741-6c8df471a558",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4354bc6765f8e53698ebe41f8a14d19b37ca17d9acc8efbacc503e23587899c8"
+  },
+  "id": "RIjEETgnZsnHMniJ",
+  "tags": []
+}
